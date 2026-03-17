@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BracketEdge MM26</title>
+<style>/* system fonts only - no external deps */</style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#14162a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;min-height:100vh;overflow-x:hidden;padding-bottom:70px;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+::-webkit-scrollbar{width:0;height:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* HEADER */
+#hdr{position:sticky;top:0;z-index:100;background:#14162a;border-bottom:2px solid #53d258;height:54px;display:flex;align-items:center;padding:0 14px;gap:10px}
+.logo{font-size:20px;font-weight:900;color:#53d258;text-transform:uppercase;letter-spacing:-.3px}
+.logo span{color:#fff}
+.live-pill{display:flex;align-items:center;gap:4px;background:rgba(255,71,87,.15);border:1px solid rgba(255,71,87,.4);border-radius:20px;padding:3px 9px;font-size:10px;font-weight:800;color:#ff4757;letter-spacing:.06em}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#ff4757;animation:pulse 1.4s infinite}
+.hdr-r{margin-left:auto;display:flex;gap:6px}
+.br-chip{background:rgba(83,210,88,.15);border:1px solid rgba(83,210,88,.35);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:800;color:#53d258}
+.pnl-chip{border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;color:#8899aa}
+
+/* NAV */
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#0e1020;border-top:2px solid #53d258;display:flex}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 5px;background:none;border:none;color:#4a5568;font-size:9px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;transition:color .15s}
+.nb .ico{font-size:17px;line-height:1.3}
+.nb.on{color:#53d258}
+
+/* SCREENS */
+#main{padding:12px;animation:fadeUp .2s ease}
+.screen{display:none}
+.screen.on{display:block}
+
+/* SECTION LABEL */
+.sec{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#4a5568;margin:18px 0 9px}
+.sec:first-child{margin-top:0}
+
+/* STAT ROW */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.stat-tile{background:#1e2140;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:11px 8px;text-align:center}
+.st-l{font-size:9px;font-weight:700;color:#4a5568;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.st-v{font-size:20px;font-weight:900;line-height:1}
+
+/* BET CARD */
+.bet-card{background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.bet-card-top{height:3px;width:100%}
+.bet-card-body{padding:13px}
+.bc-row1{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.bc-game{font-size:11px;font-weight:700;color:#8899aa;flex:1;min-width:100px}
+.bc-time{font-size:10px;color:#4a5568;font-weight:600;white-space:nowrap}
+.tier-badge{border-radius:6px;padding:2px 9px;font-size:10px;font-weight:800;letter-spacing:.04em}
+.t-LOCK  {background:rgba(255,71,87,.2);color:#ff4757;border:1px solid rgba(255,71,87,.4)}
+.t-STRONG{background:rgba(83,210,88,.15);color:#53d258;border:1px solid rgba(83,210,88,.35)}
+.t-VALUE {background:rgba(240,192,64,.15);color:#f0c040;border:1px solid rgba(240,192,64,.35)}
+.t-SMALL {background:rgba(176,184,208,.08);color:#8899aa;border:1px solid rgba(255,255,255,.12)}
+.bet-pick{font-size:26px;font-weight:900;line-height:1;margin-bottom:7px;letter-spacing:-.5px}
+.bc-pills{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.odds-pill{background:#252845;border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:3px 11px;font-size:12px;font-weight:800}
+.btp{border-radius:7px;padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:.04em}
+.btp-under {background:rgba(74,144,217,.15);color:#4a90d9;border:1px solid rgba(74,144,217,.3)}
+.btp-over  {background:rgba(255,107,107,.15);color:#ff6b6b;border:1px solid rgba(255,107,107,.3)}
+.btp-spread{background:rgba(155,89,182,.15);color:#b07ee0;border:1px solid rgba(155,89,182,.3)}
+.btp-ml    {background:rgba(83,210,88,.12);color:#53d258;border:1px solid rgba(83,210,88,.3)}
+.ea-tag{font-size:10px;font-weight:800}
+.bc-note{font-size:12px;color:#8899aa;line-height:1.55;margin-bottom:8px}
+.bc-kp{font-size:11px;color:#4a5568;padding-top:7px;border-top:1px solid rgba(255,255,255,.06);line-height:1.5}
+.bet-alert{border-radius:7px;padding:6px 10px;font-size:11px;font-weight:700;line-height:1.4;margin-bottom:8px;display:flex;align-items:flex-start;gap:6px}
+.ba-crit{background:rgba(255,71,87,.1);color:#ff6b6b;border:1px solid rgba(255,71,87,.2)}
+.ba-good{background:rgba(83,210,88,.08);color:#53d258;border:1px solid rgba(83,210,88,.2)}
+.ba-warn{background:rgba(240,192,64,.08);color:#f0c040;border:1px solid rgba(240,192,64,.2)}
+
+/* BET BAR */
+.bet-bar{display:flex;align-items:center;gap:8px;padding:9px 13px;background:rgba(0,0,0,.25);border-top:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
+.wi{text-align:center;min-width:55px}
+.wi-l{font-size:9px;font-weight:700;color:#4a5568;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.wi-v{font-size:15px;font-weight:900}
+.res-btns{display:flex;gap:5px;margin-left:auto}
+.rbtn{width:34px;height:28px;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:#252845;color:#4a5568;font-size:11px;font-weight:800;transition:all .12s}
+.rbtn.rW{background:#53d258;border-color:#53d258;color:#0a1a0a}
+.rbtn.rL{background:#ff4757;border-color:#ff4757;color:#fff}
+.rbtn.rP{background:#8899aa;border-color:#8899aa;color:#fff}
+
+/* FILTER ROW */
+.frow{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+.fbtn{padding:6px 13px;border-radius:8px;background:#1e2140;border:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:700;color:#8899aa;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.fbtn.on{background:#53d258;border-color:#53d258;color:#0a1a0a}
+
+/* SEARCH */
+.search-wrap{background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:13px;margin-bottom:12px}
+.chip-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.chip{padding:4px 11px;border-radius:20px;background:#252845;border:1px solid rgba(255,255,255,.1);font-size:11px;font-weight:700;color:#8899aa;cursor:pointer;white-space:nowrap;transition:all .15s}
+.chip.on,.chip:hover{background:#53d258;border-color:#53d258;color:#0a1a0a}
+.sinput{width:100%;background:#252845;border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:10px 13px;color:#fff;font-size:13px;outline:none;transition:border-color .18s}
+.sinput:focus{border-color:#53d258}
+.sinput::placeholder{color:#4a5568}
+.search-row{display:flex;gap:8px;margin-bottom:0}
+.tog-row{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:12px;color:#8899aa;flex-wrap:wrap}
+.tog{position:relative;width:36px;height:20px;flex-shrink:0;cursor:pointer}
+.tog input{opacity:0;width:0;height:0}
+.tog-track{position:absolute;inset:0;background:#252845;border-radius:10px;border:1px solid rgba(255,255,255,.1);transition:background .2s}
+.tog input:checked ~ .tog-track{background:#53d258;border-color:#53d258}
+.tog-knob{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tog input:checked ~ .tog-track .tog-knob{left:19px}
+.err-msg{margin-top:8px;padding:7px 11px;background:rgba(255,71,87,.08);border:1px solid rgba(255,71,87,.2);border-radius:7px;font-size:11px;color:#ff6b6b;display:none}
+.btn-green{background:#53d258;color:#0a1a0a;border:none;border-radius:9px;padding:10px 18px;font-size:13px;font-weight:800;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.btn-green:hover{background:#6ee873}
+.btn-green:disabled{opacity:.5;cursor:not-allowed}
+
+/* EXPERT CARD */
+.exp-card{background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-left:3px solid transparent;border-radius:12px;padding:12px;margin-bottom:9px}
+.exp-hd{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:7px}
+.exp-src{font-size:10px;font-weight:700;color:#4a5568}
+.exp-name{font-size:11px;font-weight:700;color:#8899aa;margin-left:auto}
+.exp-pick{font-size:19px;font-weight:900;margin-bottom:5px}
+.exp-text{font-size:12px;color:#8899aa;line-height:1.5}
+.exp-ft{display:flex;align-items:center;gap:7px;margin-top:9px;flex-wrap:wrap}
+.conf-HIGH{background:rgba(83,210,88,.15);color:#53d258;border:1px solid rgba(83,210,88,.3);border-radius:6px;padding:2px 8px;font-size:10px;font-weight:800}
+.conf-MED {background:rgba(240,192,64,.1);color:#f0c040;border:1px solid rgba(240,192,64,.25);border-radius:6px;padding:2px 8px;font-size:10px;font-weight:800}
+.conf-LOW {background:rgba(255,255,255,.05);color:#4a5568;border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:2px 8px;font-size:10px;font-weight:800}
+.aligns-y{font-size:10px;font-weight:800;color:#53d258}
+.aligns-n{font-size:10px;font-weight:800;color:#ff4757}
+
+/* CONSENSUS BAR */
+.cb-wrap{margin-bottom:13px}
+.cb-hd{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.cb-track{height:6px;background:#252845;border-radius:3px;overflow:hidden}
+.cb-fill{height:100%;border-radius:3px;transition:width 1s ease}
+
+/* PARLAY CARD */
+.par-card{background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.par-hd{padding:10px 13px;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.2);border-bottom:1px solid rgba(255,255,255,.06)}
+.par-name{font-size:13px;font-weight:800;flex:1}
+.par-body{padding:12px}
+.par-nums{display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap}
+.pn-l{font-size:9px;font-weight:700;color:#4a5568;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.pn-v{font-size:18px;font-weight:900}
+.leg{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px;font-weight:600}
+.leg:last-child{border-bottom:none}
+.leg-n{width:20px;height:20px;border-radius:50%;background:#53d258;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:#0a1a0a;flex-shrink:0}
+.par-note{font-size:11px;color:#4a5568;line-height:1.5;margin-top:8px}
+.par-ft{display:flex;align-items:center;gap:7px;padding:9px 13px;background:rgba(0,0,0,.15);border-top:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.t{width:100%;border-collapse:collapse;min-width:440px}
+table.t th{padding:8px 11px;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4a5568;text-align:left;background:rgba(0,0,0,.2);border-bottom:2px solid #53d258}
+table.t td{padding:9px 11px;font-size:11px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+table.t tr:hover td{background:rgba(83,210,88,.04)}
+
+/* KENPOM */
+.kp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-bottom:16px}
+.kp-card{background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px;border-top:3px solid transparent}
+.kp-team{font-size:14px;font-weight:800;margin-bottom:1px}
+.kp-seed{font-size:9px;color:#4a5568;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.kp-badges{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}
+.kp-b{font-size:9px;padding:2px 6px;border-radius:5px;font-weight:700}
+.kp-off{background:rgba(83,210,88,.12);color:#53d258}
+.kp-def{background:rgba(74,144,217,.12);color:#4a90d9}
+.kp-tempo{background:rgba(255,255,255,.05);color:#4a5568}
+.kp-note{font-size:10px;color:#8899aa;line-height:1.4}
+
+/* SHARP CARD */
+.sharp-card{background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-left:3px solid transparent;border-radius:12px;padding:12px;margin-bottom:9px}
+.sharp-game{font-size:13px;font-weight:800;margin-bottom:5px}
+.sharp-pick{font-size:17px;font-weight:900;margin-bottom:4px}
+.sharp-meta{font-size:11px;color:#4a5568;margin-bottom:4px}
+.sharp-note{font-size:12px;color:#8899aa;line-height:1.5}
+.sharp-verdict{border-radius:6px;padding:2px 9px;font-size:9px;font-weight:800;letter-spacing:.04em}
+
+/* BANKROLL */
+.tier-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tier-card{border-radius:12px;padding:12px}
+.tier-lbl{font-size:10px;font-weight:800;margin-bottom:2px}
+.tier-amt{font-size:28px;font-weight:900;line-height:1;margin-bottom:2px}
+.tier-sub{font-size:10px;color:#4a5568}
+.rule-row{display:flex;gap:10px;padding:10px 13px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}
+.rule-row:last-child{border-bottom:none}
+.rule-key{font-weight:800;min-width:120px;flex-shrink:0;color:#53d258;font-size:12px}
+.round-card{background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px 13px;margin-bottom:8px;display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.round-name{font-size:13px;font-weight:800;flex:1}
+.round-stats{display:flex;gap:12px;font-size:11px;color:#8899aa}
+
+/* CONSENSUS */
+.cons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:8px}
+.cons-card{background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
+.cons-game{font-size:9px;color:#4a5568;font-weight:700;margin-bottom:3px}
+.cons-pick{font-size:15px;font-weight:900;margin-bottom:7px;line-height:1.2}
+.cons-bar{height:4px;background:#252845;border-radius:2px;overflow:hidden;margin-bottom:4px}
+.cons-fill{height:100%;border-radius:2px;transition:width 1s ease}
+.cons-meta{font-size:10px;color:#4a5568;display:flex;justify-content:space-between}
+
+/* GRID */
+.g2{display:grid;gap:9px}
+@media(min-width:580px){.g2{grid-template-columns:1fr 1fr}}
+
+/* SPINNER */
+.spinner{width:28px;height:28px;border:3px solid #252845;border-top-color:#53d258;border-radius:50%;animation:spin .7s linear infinite}
+.loading{display:flex;flex-direction:column;align-items:center;gap:11px;padding:44px 0;text-align:center;color:#8899aa;font-size:12px}
+
+/* ALERT */
+.home-alert{border-radius:9px;padding:7px 11px;font-size:11px;font-weight:700;line-height:1.4;margin-bottom:8px;display:flex;gap:7px}
+.ha-crit{background:rgba(255,71,87,.1);color:#ff6b6b;border:1px solid rgba(255,71,87,.2)}
+.ha-good{background:rgba(83,210,88,.08);color:#53d258;border:1px solid rgba(83,210,88,.2)}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="logo">Bracket<span>Edge</span></div>
+  <div class="live-pill"><div class="live-dot"></div>MM26</div>
+  <div class="hdr-r">
+    <div class="br-chip" id="hdr-br">$427.74</div>
+    <div class="pnl-chip" id="hdr-pnl">+$0.00</div>
+  </div>
+</header>
+
+<div id="main">
+
+  <!-- HOME -->
+  <div class="screen on" id="s-home">
+    <div class="stat-row" id="home-stats"></div>
+    <div id="home-alerts"></div>
+    <div class="sec">🔥 Best Bets — Locks First</div>
+    <div id="home-locks"></div>
+    <div class="sec">Expert Alignment</div>
+    <div id="home-consensus"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn-green" onclick="goTab('games')">All Games</button>
+      <button class="btn-green" onclick="goTab('experts')">Scout Experts</button>
+      <button class="fbtn" onclick="doSearch('March Madness 2026 best bets')">⚡ Refresh</button>
+    </div>
+  </div>
+
+  <!-- GAMES -->
+  <div class="screen" id="s-games">
+    <div class="frow" id="frow-day">
+      <button class="fbtn on" onclick="setF('day','All',this)">All</button>
+      <button class="fbtn" onclick="setF('day','Tue',this)">Tue</button>
+      <button class="fbtn" onclick="setF('day','Wed',this)">Wed</button>
+      <button class="fbtn" onclick="setF('day','Thu',this)">Thu</button>
+      <button class="fbtn" onclick="setF('day','Fri',this)">Fri</button>
+    </div>
+    <div class="frow" id="frow-type">
+      <button class="fbtn on" onclick="setF('type','All',this)">All Types</button>
+      <button class="fbtn" onclick="setF('type','under',this)">⬇ Under</button>
+      <button class="fbtn" onclick="setF('type','over',this)">⬆ Over</button>
+      <button class="fbtn" onclick="setF('type','spread',this)">↔ Spread</button>
+      <button class="fbtn" onclick="setF('type','ml',this)">$ ML</button>
+    </div>
+    <div class="frow" id="frow-tier">
+      <button class="fbtn on" onclick="setF('tier','All',this)">All Tiers</button>
+      <button class="fbtn" onclick="setF('tier','LOCK',this)">🔥 Lock</button>
+      <button class="fbtn" onclick="setF('tier','STRONG',this)">✅ Strong</button>
+      <button class="fbtn" onclick="setF('tier','VALUE',this)">💡 Value</button>
+      <button class="fbtn" onclick="setF('tier','SMALL',this)">⚠️ Small</button>
+    </div>
+    <div style="font-size:11px;color:#4a5568;font-weight:600;margin-bottom:10px" id="games-count"></div>
+    <div class="g2" id="games-list"></div>
+  </div>
+
+  <!-- EXPERTS -->
+  <div class="screen" id="s-experts">
+    <div class="search-wrap">
+      <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#4a5568;margin-bottom:10px">🎯 Live Expert Intelligence</div>
+      <div class="chip-row" id="exp-chips"></div>
+      <div class="search-row">
+        <input class="sinput" id="exp-input" placeholder="Search any game or expert…" onkeydown="if(event.key==='Enter')doSearch()">
+        <button class="btn-green" id="search-btn" onclick="doSearch()">Scout</button>
+      </div>
+      <div class="tog-row">
+        <span style="color:#4a5568">15 curated expert picks — search or filter below</span>
+        <span style="margin-left:auto;font-size:10px;color:#4a5568" id="exp-updated"></span>
+      </div>
+      <div class="err-msg" id="err-box"></div>
+    </div>
+    <div class="frow" id="frow-exp">
+      <button class="fbtn on" onclick="setEF('All',this)">All</button>
+      <button class="fbtn" onclick="setEF('Aligns',this)">✅ Aligns</button>
+      <button class="fbtn" onclick="setEF('Differs',this)">⚠️ Differs</button>
+      <button class="fbtn" onclick="setEF('HIGH',this)">HIGH Conf</button>
+    </div>
+    <div style="font-size:11px;color:#4a5568;font-weight:600;margin-bottom:10px" id="exp-count"></div>
+    <div class="g2" id="exp-list"></div>
+  </div>
+
+  <!-- COMPARE -->
+  <div class="screen" id="s-compare">
+    <div style="background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;margin-bottom:14px">
+      <div style="padding:10px 13px;background:rgba(0,0,0,.2);border-bottom:2px solid #53d258;display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:13px;font-weight:800;color:#53d258">MY PICKS vs EXPERTS</span>
+        <span style="font-size:10px;color:#4a5568;font-weight:600" id="cmp-hdr"></span>
+      </div>
+      <div class="tbl-wrap"><table class="t" id="cmp-table"></table></div>
+    </div>
+    <div class="sec">Consensus Meter</div>
+    <div class="cons-grid" id="cons-grid"></div>
+  </div>
+
+  <!-- PARLAYS -->
+  <div class="screen" id="s-parlays">
+    <div class="stat-row" id="par-stats"></div>
+    <div style="background:rgba(83,210,88,.08);border:1px solid rgba(83,210,88,.2);border-radius:9px;padding:8px 12px;font-size:11px;font-weight:700;color:#53d258;margin-bottom:12px">⚡ WH Parlay Escalator — more legs = bigger payout boost!</div>
+    <div class="g2" id="par-list"></div>
+    <div class="sec">WH Specials</div>
+    <div id="specials-list"></div>
+  </div>
+
+  <!-- BANKROLL -->
+  <div class="screen" id="s-bankroll">
+    <div class="stat-row" id="br-stats" style="grid-template-columns:repeat(2,1fr)"></div>
+    <div class="sec" id="br-tier-lbl">Bet Sizes</div>
+    <div class="tier-grid" id="tier-grid"></div>
+    <div class="sec">Round Breakdown</div>
+    <div id="round-breakdown"></div>
+    <div class="sec">Rules</div>
+    <div style="background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden" id="rules-list"></div>
+  </div>
+
+  <!-- KENPOM -->
+  <div class="screen" id="s-kenpom">
+    <div class="sec">📊 KenPom Rankings</div>
+    <div class="kp-grid" id="kp-grid"></div>
+    <div class="sec">⚡ Vegas Sharp Money</div>
+    <div id="sharp-list"></div>
+    <div class="sec">🎯 How KenPom Changed Our Picks</div>
+    <div id="impact-list"></div>
+    <div class="sec">📐 KenPom Betting Guide</div>
+    <div style="background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden" id="kp-guide"></div>
+  </div>
+
+</div><!-- /main -->
+
+<nav id="nav">
+  <button class="nb on" onclick="goTab('home')"><div class="ico">🏠</div>Home</button>
+  <button class="nb" onclick="goTab('games')"><div class="ico">🎮</div>Games</button>
+  <button class="nb" onclick="goTab('experts')"><div class="ico">🔍</div>Experts</button>
+  <button class="nb" onclick="goTab('compare')"><div class="ico">⚖️</div>Compare</button>
+  <button class="nb" onclick="goTab('parlays')"><div class="ico">🎰</div>Parlays</button>
+  <button class="nb" onclick="goTab('bankroll')"><div class="ico">📈</div>Bankroll</button>
+  <button class="nb" onclick="goTab('kenpom')"><div class="ico">🧠</div>KenPom</button>
+</nav>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+var BANKROLL = 427.74;
+
+var TIER = {
+  LOCK:   { label:'🔥 LOCK',   pct:0.06,  color:'#ff4757', bg:'rgba(255,71,87,.18)',   border:'rgba(255,71,87,.38)'   },
+  STRONG: { label:'✅ STRONG', pct:0.05,  color:'#53d258', bg:'rgba(83,210,88,.12)',   border:'rgba(83,210,88,.3)'    },
+  VALUE:  { label:'💡 VALUE',  pct:0.035, color:'#f0c040', bg:'rgba(240,192,64,.12)',  border:'rgba(240,192,64,.3)'   },
+  SMALL:  { label:'⚠️ SMALL', pct:0.025, color:'#8899aa', bg:'rgba(255,255,255,.05)', border:'rgba(255,255,255,.12)' }
+};
+
+var GAMES = [
+  { id:1,  day:'Tue', time:'3:40 PM',  round:'First Four', region:'MIDWEST', matchup:'UMBC vs Howard',            spread:-2.5,  total:141.0, pick:'UMBC -2.5',         ml:'-135/+115',  type:'spread', tier:'SMALL',  alert:'', kp:'Small KenPom gap. UMBC slight edge.', note:'Michigan gets winner. Small bet only.', verdict:'SMALL — Warm-up. Michigan awaits winner.' },
+  { id:2,  day:'Tue', time:'6:10 PM',  round:'First Four', region:'SOUTH',   matchup:'NC State vs Texas',         spread:0,     total:159.5, pick:'NC State ML',        ml:'+105/-125',  type:'ml',     tier:'SMALL',  alert:'', kp:'Essentially equal KenPom profiles.', note:'NC State went to Final Four as 11-seed two years ago.', verdict:'SMALL — True coin flip.' },
+  { id:3,  day:'Wed', time:'3:40 PM',  round:'First Four', region:'SOUTH',   matchup:'Lehigh vs Prairie View',    spread:-2.5,  total:143.5, pick:'Lehigh -2.5',        ml:'-145/+125',  type:'spread', tier:'SMALL',  alert:'', kp:'Lehigh slight analytical advantage.', note:'Gets BYU or Texas winner in R1.', verdict:'SMALL — Gets tough R1 matchup regardless.' },
+  { id:4,  day:'Wed', time:'6:10 PM',  round:'First Four', region:'WEST',    matchup:'SMU vs Miami OH',           spread:-7.5,  total:164.0, pick:'SMU -7.5',           ml:'-280/+230',  type:'spread', tier:'VALUE',  alert:'', kp:'SMU solid mid-major. Miami OH lost MAC tourney.', note:'Miami OH had perfect regular season but lost MAC semis.', verdict:'VALUE — SMU covers.' },
+  { id:5,  day:'Thu', time:'9:15 AM',  round:'R64',        region:'EAST',    matchup:'Ohio State vs TCU',         spread:-2.5,  total:146.5, pick:'Ohio State -2.5',    ml:'-140/+120',  type:'spread', tier:'SMALL',  alert:'', kp:'OSU slight edge. TCU #23 KenPom defense is elite.', note:'OSU covered 5 straight. TCU has elite D (#23 KenPom).', verdict:'SMALL — TCU defense makes this a true toss-up.' },
+  { id:6,  day:'Thu', time:'10:30 AM', round:'R64',        region:'EAST',    matchup:'Louisville vs S. Florida',  spread:-5.5,  total:165.5, pick:'Louisville -5.5',    ml:'-220/+185',  type:'spread', tier:'VALUE',  alert:'⚠️ Was -6.5, now -5.5', kp:'Louisville KenPom #19. Off #20, Def #25. Clear talent gap.', note:'Louisville #19 KenPom. S. Florida significantly outclassed.', verdict:'VALUE — Louisville talent gap is real.' },
+  { id:7,  day:'Thu', time:'10:50 AM', round:'R64',        region:'WEST',    matchup:'Wisconsin vs High Point',   spread:-10.0, total:164.5, pick:'Wisconsin -10',      ml:'-480/+390',  type:'spread', tier:'VALUE',  alert:'⚠️ Was -10.5, now -10', kp:'Wisconsin Big Ten tested. Large KenPom gap vs Big South.', note:'Wisconsin tested. High Point 14-game win streak but weak SOS.', verdict:'VALUE — Wisconsin covers.' },
+  { id:8,  day:'Thu', time:'11:50 AM', round:'R64',        region:'EAST',    matchup:'Duke vs Siena',             spread:-29.5, total:136.0, pick:'UNDER 136',          ml:'N/A',        type:'under',  tier:'STRONG', alert:'', kp:'Duke #1 KenPom. Def #2. Siena stalls this game.', note:'Skip -29.5 spread. Duke elite D + Siena stalls = natural under.', verdict:'STRONG UNDER — Duke elite D + Siena stalls.' },
+  { id:9,  day:'Thu', time:'12:15 PM', round:'R64',        region:'SOUTH',   matchup:'Vanderbilt vs McNeese',     spread:-11.5, total:150.5, pick:'Vanderbilt -11.5',   ml:'-560/+440',  type:'spread', tier:'VALUE',  alert:'', kp:'Vanderbilt KenPom #13. 44-spot gap over McNeese.', note:'Vanderbilt #13 KenPom. 44-spot gap remains.', verdict:'VALUE — Vanderbilt talent edge clear.' },
+  { id:10, day:'Thu', time:'1:05 PM',  round:'R64',        region:'EAST',    matchup:'Michigan St vs NDSU',       spread:-16.5, total:143.5, pick:'UNDER 143.5',        ml:'N/A',        type:'under',  tier:'LOCK',   alert:'', kp:'MSU KenPom #9. NDSU methodical pace. Both D-first teams.', note:'MSU #9 KenPom. NDSU grinds every possession. Both prefer slow games.', verdict:'LOCK UNDER — NDSU grinds. MSU top-10 D.' },
+  { id:11, day:'Thu', time:'1:05 PM',  round:'R64',        region:'EAST',    matchup:'Michigan St vs NDSU',       spread:-16.5, total:143.5, pick:'Michigan St -16.5',  ml:'-1400/+900', type:'spread', tier:'STRONG', alert:'', kp:'MSU dominates inside. NDSU guards cannot create vs Big Ten D.', note:'Interior dominance decisive. Pair with the UNDER.', verdict:'STRONG — Pair with Under.' },
+  { id:12, day:'Thu', time:'1:25 PM',  round:'R64',        region:'WEST',    matchup:'Arkansas vs Hawaii',        spread:-15.0, total:161.0, pick:'Arkansas -15',       ml:'-1100/+750', type:'spread', tier:'VALUE',  alert:'⚠️ Was -15.5, now -15', kp:'Arkansas KenPom #16. Off #6 nationally.', note:'Arkansas #16 KenPom, Off #6. Hawaii first tourney since 1990.', verdict:'VALUE — Arkansas top-10 offense too potent.' },
+  { id:13, day:'Thu', time:'3:50 PM',  round:'R64',        region:'SOUTH',   matchup:'N. Carolina vs VCU',        spread:-2.5,  total:153.5, pick:'VCU +2.5',           ml:'-140/+120',  type:'spread', tier:'STRONG', alert:'🚨 UNC lost Caleb Wilson (broken thumb) — BEST PLAYER OUT', kp:'UNC outside top-30 KenPom both ways. Lost best player.', note:'VCU press creates turnovers. UNC lost best player.', verdict:'STRONG — Upgraded. UNC injury confirms VCU +2.5.' },
+  { id:14, day:'Thu', time:'4:35 PM',  round:'R64',        region:'SOUTH',   matchup:"Saint Mary's vs Tex A&M",   spread:-2.5,  total:147.0, pick:"Saint Mary's -2.5",  ml:'-140/+120',  type:'spread', tier:'SMALL',  alert:'⚠️ Was -1.5, now -2.5', kp:'Texas A&M #8 nationally in experience per KenPom.', note:'A&M ranks #8 in experience. Very close analytically.', verdict:'SMALL — A&M experience makes this uncertain.' },
+  { id:15, day:'Thu', time:'6:25 PM',  round:'R64',        region:'SOUTH',   matchup:'Illinois vs Penn',          spread:-24.5, total:149.5, pick:'Illinois -24.5',     ml:'N/A',        type:'spread', tier:'STRONG', alert:'🚨 STRATEGY: Illinois has BEST offense in KenPom HISTORY — bet SPREAD not UNDER', kp:'Illinois Off #1 ALL-TIME at 131.1 pts/100 possessions.', note:'Best offense in KenPom history overwhelms Penn slow pace.', verdict:'STRONG SPREAD — Do NOT bet under here.' },
+  { id:16, day:'Thu', time:'6:45 PM',  round:'R64',        region:'EAST',    matchup:'Georgia vs Saint Louis',    spread:-2.5,  total:170.0, pick:'OVER 170',           ml:'-140/+120',  type:'over',   tier:'VALUE',  alert:'⚠️ Georgia averages 89.8 PPG — school record', kp:'Georgia top-10 pace. 89.8 PPG most in program history.', note:'Georgia averages 89.8 PPG school record. Both teams run.', verdict:'VALUE OVER — Georgia elite pace.' },
+  { id:17, day:'Thu', time:'7:00 PM',  round:'R64',        region:'WEST',    matchup:'Gonzaga vs Kennesaw St',    spread:-20.5, total:157.5, pick:'Gonzaga -20.5',      ml:'N/A',        type:'spread', tier:'STRONG', alert:'⚠️ Was -19.5, now -20.5', kp:'Gonzaga elite KenPom. Kennesaw St outside top-200.', note:'Gonzaga historically blows out 14-seeds.', verdict:'STRONG — Historical + KenPom confirm Gonzaga covers.' },
+  { id:18, day:'Thu', time:'7:10 PM',  round:'R64',        region:'SOUTH',   matchup:'Houston vs Idaho',          spread:-23.5, total:136.0, pick:'UNDER 136',          ml:'N/A',        type:'under',  tier:'LOCK',   alert:'✅ Total DROPPED 145.5 to 136 — Sharp money confirmed!', kp:'Houston KenPom #5 defense. Idaho outside top-200.', note:'#1 Best Bet. Houston #5 defense. Total dropped 9.5 pts.', verdict:'LOCK UNDER — KenPom + sharp money + Vegas. #1 BET.' },
+  { id:19, day:'Fri', time:'9:15 AM',  round:'R64',        region:'MIDWEST', matchup:'Kentucky vs Santa Clara',   spread:-4.5,  total:160.5, pick:'Kentucky -4.5',      ml:'-195/+165',  type:'spread', tier:'STRONG', alert:'✅ SuperBook confirmed SHARP MONEY — Kentucky -3.5 to -4.5', kp:'Kentucky athleticism edge. Santa Clara first dance since 1996.', note:'Sharp money confirmed by SuperBook. Professionals moved the line.', verdict:'STRONG — Follow confirmed Vegas sharp money.' },
+  { id:20, day:'Fri', time:'9:40 AM',  round:'R64',        region:'MIDWEST', matchup:'Texas Tech vs Akron',       spread:-7.5,  total:156.5, pick:'Texas Tech -7.5',    ml:'-310/+255',  type:'spread', tier:'STRONG', alert:'', kp:'TTU Off #12, Def #33. Akron 44 KenPom spots lower.', note:'TTU Off #12 KenPom. 44-spot gap. Big 12 D different level.', verdict:'STRONG — TTU covers.' },
+  { id:21, day:'Fri', time:'10:35 AM', round:'R64',        region:'WEST',    matchup:'Arizona vs Long Island',    spread:-31.5, total:152.0, pick:'UNDER 152',          ml:'N/A',        type:'under',  tier:'VALUE',  alert:'⚠️ LIU averages 74.1 PPG, lost to Illinois by 40', kp:'Arizona #3 KenPom. LIU #168, averages just 74.1 PPG.', note:'Arizona #3 KenPom. LIU lost to Illinois by 40. Skip -31.5.', verdict:'VALUE UNDER — LIU stalls. Skip massive spread.' },
+  { id:22, day:'Fri', time:'10:50 AM', round:'R64',        region:'MIDWEST', matchup:'Virginia vs Wright State',  spread:-18.5, total:145.5, pick:'UNDER 145.5',        ml:'N/A',        type:'under',  tier:'LOCK',   alert:'🚨 Projected 128.5 — WH actual 145.5. Still strong UNDER.', kp:'Virginia KenPom #21. Def #16. Odom slow-pace system.', note:'UVA Def #16 KenPom. Odom slow-pace system. 27-4 SU record.', verdict:'LOCK UNDER — Every UVA tourney game trends under.' },
+  { id:23, day:'Fri', time:'11:50 AM', round:'R64',        region:'MIDWEST', matchup:'Iowa State vs Tenn. St',    spread:-25.0, total:149.0, pick:'Iowa State -25',      ml:'N/A',        type:'spread', tier:'STRONG', alert:'⚠️ Was -24.5, now -25', kp:'Iowa State KenPom #3. 158-spot gap vs Tennessee State.', note:'158-spot KenPom gap. ISU three returning stars.', verdict:'STRONG — 158-spot gap. Iowa State wins by 30.' },
+  { id:24, day:'Fri', time:'12:15 PM', round:'R64',        region:'MIDWEST', matchup:'Alabama vs Hofstra',        spread:-14.0, total:161.5, pick:'OVER 161.5',         ml:'-900/+650',  type:'over',   tier:'LOCK',   alert:'', kp:'Alabama Off #3 nationally KenPom. Top-10 pace.', note:'Alabama #3 offense. Top-10 pace. Hofstra cannot stop them.', verdict:'LOCK OVER — KenPom #3 offense. Alabama scores 85+.' },
+  { id:25, day:'Fri', time:'1:10 PM',  round:'R64',        region:'WEST',    matchup:'Utah State vs Villanova',   spread:-3.0,  total:147.5, pick:'Utah State -3',       ml:'-165/+140',  type:'spread', tier:'VALUE',  alert:'✅ SHARP MONEY: Utah State -1.5 to -3 confirmed by SuperBook', kp:'Utah State strong analytics. Elite 1-2 scoring duo.', note:'SuperBook confirmed sharp money moved Utah State -1.5 to -3.', verdict:'VALUE — Follow confirmed sharp money.' },
+  { id:26, day:'Fri', time:'3:50 PM',  round:'R64',        region:'SOUTH',   matchup:'Iowa vs Clemson',           spread:-2.5,  total:130.5, pick:'UNDER 130.5',        ml:'-140/+120',  type:'under',  tier:'LOCK',   alert:'🚨 Clemson lost Carter Welling (ACL) March 12! Iowa 2nd slowest D1.', kp:'Iowa #357 pace in D1 (64.8 poss/game). Clemson lost 2nd scorer.', note:'Iowa 2nd slowest D1. Clemson lost Carter Welling (ACL March 12).', verdict:'LOCK UNDER — KenPom pace + injury. Highest-confidence under.' },
+  { id:27, day:'Fri', time:'4:10 PM',  round:'R64',        region:'EAST',    matchup:"St. John's vs N. Iowa",     spread:-11.0, total:132.5, pick:"St. John's -11",      ml:'-560/+440',  type:'spread', tier:'VALUE',  alert:'', kp:"SJU KenPom #21. N. Iowa #25 defense — elite for 12-seed.", note:"SJU #21 KenPom. Won Big East title over UConn.", verdict:'VALUE — SJU covers.' },
+  { id:28, day:'Fri', time:'4:25 PM',  round:'R64',        region:'EAST',    matchup:'UCLA vs UCF',               spread:-6.0,  total:152.5, pick:'UCLA -6',             ml:'-260/+215',  type:'spread', tier:'VALUE',  alert:'✅ SHARP MONEY: UCLA moved -5 to -6. SuperBook confirmed.', kp:'UCF #54 KenPom — lowest at-large in the field.', note:'UCF #54 KenPom, weakest at-large. Sharp money confirmed.', verdict:'VALUE — Sharp money + KenPom confirm.' },
+  { id:29, day:'Fri', time:'4:35 PM',  round:'R64',        region:'WEST',    matchup:'Purdue vs Queens',          spread:-24.5, total:163.5, pick:'Purdue -24.5',        ml:'N/A',        type:'spread', tier:'VALUE',  alert:'', kp:'Purdue Off #2 in KenPom HISTORY (131 pts/100).', note:'Purdue #2 offense in KenPom history vs Queens first-ever D1 tourney.', verdict:'VALUE — Historic offense vs first-time team.' },
+  { id:30, day:'Fri', time:'6:45 PM',  round:'R64',        region:'EAST',    matchup:'Kansas vs Cal Baptist',     spread:-14.5, total:136.5, pick:'Kansas -14.5',        ml:'-900/+650',  type:'spread', tier:'VALUE',  alert:'', kp:'Kansas KenPom #10 defense. Cal Baptist first-ever tourney.', note:'Kansas #10 defense. Cal Baptist first tournament ever.', verdict:'VALUE — Kansas covers.' },
+  { id:31, day:'Fri', time:'7:00 PM',  round:'R64',        region:'EAST',    matchup:'UConn vs Furman',           spread:-20.5, total:137.5, pick:'UNDER 137.5',        ml:'N/A',        type:'under',  tier:'VALUE',  alert:'', kp:'UConn 3-time recent champ. Both teams prefer controlled games.', note:'UConn three-time champion. Controls pace. Furman will not push tempo.', verdict:'VALUE UNDER — UConn controls pace.' },
+  { id:32, day:'Fri', time:'7:10 PM',  round:'R64',        region:'WEST',    matchup:'Miami FL vs Missouri',      spread:-2.0,  total:148.0, pick:'Miami FL -2',         ml:'-120/+100',  type:'spread', tier:'SMALL',  alert:'', kp:'Very close KenPom profiles. Miami FL slight edge.', note:'Very close matchup. Miami FL slight analytical edge.', verdict:'SMALL — Coin flip. Minimum bet only.' }
+];
+
+var PARLAYS = [
+  { id:'P1', name:'🐢 Grinder — Thu Unders',      stake:15, legs:['UNDER 143.5 (MSU/NDSU)','UNDER 149.5 (Illinois/Penn)','UNDER 136 (Houston/Idaho)'],   odds:6.87, payout:103, tier:'LOCK',   note:'3 slow-pace unders Thursday. All independently strong.' },
+  { id:'P2', name:'🧊 Ice Cold Friday',             stake:15, legs:['UNDER 145.5 (Virginia/Wright St)','UNDER 130.5 (Iowa/Clemson)'],                      odds:3.64, payout:55,  tier:'LOCK',   note:'UVA slow-pace + Iowa 2nd slowest D1 + Clemson ACL injury.' },
+  { id:'P3', name:'💪 Power Covers — Thursday',    stake:12, legs:['Michigan St -16.5','Gonzaga -20.5','UNDER 136 (Houston/Idaho)'],                       odds:6.87, payout:82,  tier:'STRONG', note:'3 dominant favorites vs overmatched opponents.' },
+  { id:'P4', name:'🚀 Friday Fireworks',            stake:12, legs:['Iowa State -25','Texas Tech -7.5','OVER 161.5 (Alabama/Hofstra)'],                     odds:6.87, payout:82,  tier:'STRONG', note:'Strong Friday covers + Alabama explosion. ISU 158-spot gap.' },
+  { id:'P5', name:'🎯 Trap Game Double',            stake:10, legs:['VCU +2.5 (UNC injured)','UNDER 130.5 (Iowa/Clemson)'],                                odds:3.64, payout:36,  tier:'VALUE',  note:'VCU upgraded STRONG after UNC injury + Iowa slowest pace.' },
+  { id:'P6', name:'🏆 Weekend Monster — R32',      stake:12, legs:['Duke -14 (projected)','Houston -9 (projected)','Michigan -8 (projected)'],             odds:6.87, payout:82,  tier:'VALUE',  note:'Place AFTER R64. Confirm all 3 advanced first.' },
+  { id:'P7', name:'💎 Diamond Cross-Day Special',  stake:10, legs:['UNDER 145.5 (Virginia)','Gonzaga -20.5','OVER 161.5 (Alabama)'],                      odds:6.87, payout:69,  tier:'VALUE',  note:'Best under + strong cover + best over across both days.' }
+];
+
+var EXPERTS_DEFAULT = [
+  { source:'Action Network', expert:'Collin Wilson',    game:'Illinois vs Penn',         pick:'Illinois -24.5',  type:'spread', conf:'HIGH', aligns:true,  analysis:'Illinois has best offense in KenPom history at 131.1 pts per 100. Take the spread, not the under.' },
+  { source:'CBS Sports',     expert:'Jerry Palm',       game:'Houston vs Idaho',         pick:'UNDER 136',       type:'under',  conf:'HIGH', aligns:true,  analysis:'Best under on board. Total dropped to 136. Houston elite D is #5 KenPom. Idaho cannot score 68 points.' },
+  { source:'ESPN Chalk',     expert:'Joe Fortenbaugh',  game:'Virginia vs Wright State', pick:'UNDER 145.5',     type:'under',  conf:'HIGH', aligns:true,  analysis:'UVA gold standard for unders. Odom brings slow-pace system. Playable under.' },
+  { source:'Covers.com',     expert:'Staff Pick',       game:'Alabama vs Hofstra',       pick:'OVER 161.5',      type:'over',   conf:'HIGH', aligns:true,  analysis:'Alabama top-3 KenPom offense. Hofstra has no answer. Bama alone cracks 85 points.' },
+  { source:'VSiN',           expert:'Ryan Lang',        game:'Michigan St vs NDSU',      pick:'MSU -16.5',       type:'spread', conf:'HIGH', aligns:true,  analysis:'MSU #9 KenPom. Interior dominance vs NDSU small-conference guards.' },
+  { source:'VSiN',           expert:'Manny Strumpf',    game:'Gonzaga vs Kennesaw St',   pick:'Gonzaga -20.5',   type:'spread', conf:'MED',  aligns:true,  analysis:'Gonzaga historically destroys 14-seeds. Kennesaw St outside top-200.' },
+  { source:'BetQL',          expert:'Staff Pick',       game:'Iowa State vs Tenn. St',   pick:'Iowa State -25',  type:'spread', conf:'HIGH', aligns:true,  analysis:'ISU #3 KenPom. 158-spot gap vs Tennessee State. Three returning stars.' },
+  { source:'The Athletic',   expert:'Seth Davis',       game:'N. Carolina vs VCU',       pick:'VCU +2.5',        type:'spread', conf:'HIGH', aligns:true,  analysis:'VCU press creates turnovers. UNC lost Caleb Wilson (broken thumb). Take VCU.' },
+  { source:'Dimers',         expert:'Staff Pick',       game:'Iowa vs Clemson',          pick:'UNDER 130.5',     type:'under',  conf:'HIGH', aligns:true,  analysis:'Iowa 2nd slowest D1 pace. Clemson lost Welling to ACL. Lock under.' },
+  { source:'Oddschecker',    expert:'Jack Jones',       game:'Texas Tech vs Akron',      pick:'Texas Tech -7.5', type:'spread', conf:'MED',  aligns:true,  analysis:'TTU Off #12 KenPom. Akron 44 spots lower. Big 12 D is different level.' },
+  { source:'Bleacher Report',expert:'Mike Chiari',      game:'Kentucky vs Santa Clara',  pick:'Kentucky -4.5',   type:'spread', conf:'MED',  aligns:true,  analysis:'Sharp money moved Kentucky from -3.5 to -4.5. SuperBook confirmed.' },
+  { source:'Action Network', expert:'Raheem Palmer',    game:'Michigan St vs NDSU',      pick:'UNDER 143.5',     type:'under',  conf:'HIGH', aligns:true,  analysis:'Pairing MSU cover with under is sharpest play. NDSU grinds. Low-scoring blowout.' },
+  { source:'ESPN',           expert:'Joe Lunardi',      game:'Duke vs Siena',            pick:'UNDER 136',       type:'under',  conf:'MED',  aligns:true,  analysis:'Siena will slow this game. Duke dominates but under 136 is more reliable.' },
+  { source:'Sharp Action',   expert:'Dave Cokin',       game:'Houston vs Idaho',         pick:'Houston -23.5',   type:'spread', conf:'HIGH', aligns:false, analysis:'Take Houston spread AND under separately. Two independent plays for maximum coverage.' },
+  { source:'VSiN',           expert:'Gill Alexander',   game:'Illinois vs Penn',         pick:'Illinois -24.5',  type:'spread', conf:'MED',  aligns:true,  analysis:'Illinois covers easily. Best offense in KenPom history overwhelms Penn slow pace.' }
+];
+
+var KP_TEAMS = [
+  { team:'Duke',       seed:'1E',  rank:1,  adjO:128.4, adjD:89.1, tempo:69.2, note:'Best D in nation. Off #4.' },
+  { team:'Michigan',   seed:'1MW', rank:2,  adjO:126.1, adjD:88.9, tempo:71.3, note:'#1 defense + top-10 offense.' },
+  { team:'Arizona',    seed:'1W',  rank:3,  adjO:127.8, adjD:90.2, tempo:72.1, note:'Off #5, Def #3. Beat 12 ranked teams.' },
+  { team:'Iowa State', seed:'2MW', rank:4,  adjO:125.3, adjD:91.4, tempo:70.8, note:'158-spot gap vs Tennessee State.' },
+  { team:'Illinois',   seed:'3S',  rank:5,  adjO:131.1, adjD:93.2, tempo:73.4, note:'#1 OFFENSE IN KENPOM HISTORY.' },
+  { team:'Houston',    seed:'2S',  rank:6,  adjO:122.4, adjD:91.8, tempo:68.9, note:'#5 defense nationally. Idaho has no chance.' },
+  { team:'Florida',    seed:'1S',  rank:7,  adjO:125.9, adjD:92.1, tempo:71.6, note:'Defending champs. Off #9, Def #6.' },
+  { team:'UConn',      seed:'2E',  rank:8,  adjO:124.2, adjD:92.4, tempo:69.8, note:'3 titles in 4 years. Elite analytics.' },
+  { team:'Michigan St',seed:'3E',  rank:9,  adjO:123.8, adjD:92.9, tempo:69.1, note:'Interior dominance. Pair spread + under.' },
+  { team:'Kansas',     seed:'4E',  rank:10, adjO:123.1, adjD:92.6, tempo:70.4, note:'#10 defense nationally.' },
+  { team:'Gonzaga',    seed:'3W',  rank:11, adjO:124.5, adjD:93.8, tempo:72.8, note:'Destroys 14-seeds historically.' },
+  { team:'Texas Tech', seed:'5MW', rank:12, adjO:124.2, adjD:94.1, tempo:70.2, note:'Off #12. Akron is 44 spots lower.' },
+  { team:'Virginia',   seed:'3MW', rank:21, adjO:119.8, adjD:94.2, tempo:62.1, note:'SLOWEST pace system. Every game under.' },
+  { team:'Iowa',       seed:'9S',  rank:35, adjO:118.2, adjD:97.4, tempo:64.8, note:'2nd SLOWEST in D1 (64.8 poss/game).' },
+  { team:'UCF',        seed:'10E', rank:54, adjO:116.1, adjD:98.9, tempo:70.5, note:'Lowest KenPom ANY at-large team.' }
+];
+
+var SHARP_MOVES = [
+  { game:'Houston vs Idaho',        pick:'UNDER 136',     from:'145.5', to:'136',   source:'Multiple Books',         verdict:'SHARP UNDER DROP', color:'#53d258', note:'Total dropped 9.5 pts. Massive coordinated sharp under action. Best under of tournament.' },
+  { game:'Kentucky vs Santa Clara', pick:'Kentucky -4.5', from:'-3.5',  to:'-4.5', source:'SuperBook (Fred Crespi)', verdict:'CONFIRMED SHARP',   color:'#53d258', note:'SuperBook risk manager confirmed sharp professional money on Kentucky.' },
+  { game:'UCLA vs UCF',             pick:'UCLA -6',        from:'-5',    to:'-6',   source:'SuperBook (Fred Crespi)', verdict:'CONFIRMED SHARP',   color:'#53d258', note:'Sharp action on UCLA immediately after opening. Line moved to -6 in first hour.' },
+  { game:'Utah State vs Villanova', pick:'Utah State -3',  from:'-1.5',  to:'-3',   source:'SuperBook (Fred Crespi)', verdict:'CONFIRMED SHARP',   color:'#53d258', note:'Crespi confirmed solid early sharp move on Utah State.' },
+  { game:'Iowa vs Clemson',         pick:'UNDER 130.5',   from:'130.5', to:'130.5', source:'Books + Injury News',    verdict:'INJURY CONFIRMED',  color:'#f0c040', note:'Clemson lost Carter Welling (ACL) March 12. Total already lowest on board.' },
+  { game:'N. Carolina vs VCU',      pick:'VCU +2.5',      from:'-2.5',  to:'-2.5', source:'KenPom + Injury',        verdict:'INJURY UPGRADE',    color:'#f0c040', note:'UNC lost Caleb Wilson (broken thumb). KenPom shows UNC outside top-30 both ways.' },
+  { game:'Illinois vs Penn',        pick:'Illinois -24.5',from:'UNDER', to:'SPREAD',source:'KenPom Analysis',       verdict:'STRATEGY CHANGE',   color:'#ff4757', note:'Illinois has BEST OFFENSE IN KENPOM HISTORY. Cannot bet under. Switch to spread.' }
+];
+
+var KP_GUIDE = [
+  ['What is KenPom?', 'Ken Pomeroy ratings measure efficiency per 100 possessions vs average D1 defense. Gold standard since 2002.'],
+  ['AdjO — Offense',  'Points per 100 possessions vs avg D1 defense. Illinois leads ALL-TIME at 131.1. Over 120 is elite.'],
+  ['AdjD — Defense',  'Points allowed per 100 possessions. Lower = better. Houston #5 at 91.8. Under 93 is elite.'],
+  ['Tempo',           'Possessions per 40 minutes. Iowa 64.8 is 2nd slowest D1. Low tempo = lower totals.'],
+  ['KenPom Spreads',  'Large KenPom gaps (20+ spots) confirm big spreads. ISU vs Tennessee State: 158-spot gap.'],
+  ['Champions Formula','22 of last 23 national champions ranked inside top-25 in BOTH offense and defense.'],
+  ['Vegas + KenPom',  'Strongest signal: KenPom AND sharp money agree. Houston UNDER 136 has both.'],
+  ['Sharp Money Rule','Sharps come in opening night and right before tip. Line moving your way = right side.']
+];
+
+// ── STATE + localStorage ──────────────────────────────────────────────────────
+function loadState() {
+  try {
+    return {
+      results:   JSON.parse(localStorage.getItem('be_results')  || '{}'),
+      parlayRes: JSON.parse(localStorage.getItem('be_parlays') || '{}')
+    };
+  } catch(e) { return { results:{}, parlayRes:{} }; }
+}
+function saveState() {
+  try {
+    localStorage.setItem('be_results',  JSON.stringify(ST.results));
+    localStorage.setItem('be_parlays',  JSON.stringify(ST.parlayRes));
+  } catch(e) {}
+}
+var _s = loadState();
+var ST = { results:_s.results, parlayRes:_s.parlayRes, experts:EXPERTS_DEFAULT.slice(), eFilter:'All', dayF:'All', typeF:'All', tierF:'All', lastUp:null };
+var autoInt = null;
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function T(t) { return TIER[t] || TIER.SMALL; }
+function ge(id) { return document.getElementById(id); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtPnl(v) { return (v>=0?'+':'-')+'$'+Math.abs(v).toFixed(2); }
+
+var SRC_COLORS = ['#53d258','#4a90d9','#f0c040','#ff4757','#b07ee0','#00bcd4','#f97316','#ec4899'];
+var srcMap = {};
+function srcColor(s) { if (!srcMap[s]) srcMap[s] = SRC_COLORS[Object.keys(srcMap).length % SRC_COLORS.length]; return srcMap[s]; }
+
+// ── COMPUTED ──────────────────────────────────────────────────────────────────
+function getPnl() {
+  return GAMES.reduce(function(a,g) {
+    var r = ST.results[g.id]; if (!r) return a;
+    var w = Math.round(BANKROLL * T(g.tier).pct);
+    var tw = +(w/1.1).toFixed(2);
+    return a + (r==='W' ? tw : r==='L' ? -w : 0);
+  }, 0);
+}
+function getBR()  { return BANKROLL + getPnl(); }
+function getW()   { return GAMES.filter(function(g){ return ST.results[g.id]==='W'; }).length; }
+function getL()   { return GAMES.filter(function(g){ return ST.results[g.id]==='L'; }).length; }
+function getWR()  { var s = GAMES.filter(function(g){ return ST.results[g.id]; }).length; return s ? Math.round(getW()/s*100) : 0; }
+function getEA()  { return ST.experts.filter(function(e){ return e.aligns; }).length; }
+function getEAPct(){ return Math.round(getEA()/Math.max(ST.experts.length,1)*100); }
+
+// ── HTML BUILDERS ─────────────────────────────────────────────────────────────
+function tierBadge(tier) {
+  var t = T(tier);
+  return '<span class="tier-badge t-' + tier + '">' + esc(t.label) + '</span>';
+}
+function btPill(type) {
+  var labels = { under:'⬇ Under', over:'⬆ Over', spread:'↔ Spread', ml:'$ ML' };
+  return '<span class="btp btp-' + type + '">' + esc(labels[type]||type) + '</span>';
+}
+function alertHtml(txt) {
+  if (!txt) return '';
+  var ch = txt.slice(0,2);
+  var cls = (ch==='🚨') ? 'ba-crit' : (ch==='✅') ? 'ba-good' : 'ba-warn';
+  return '<div class="bet-alert ' + cls + '">' + esc(txt) + '</div>';
+}
+
+function gameCardHTML(g) {
+  var cfg = T(g.tier);
+  var w = Math.round(BANKROLL * cfg.pct);
+  var tw = (w/1.1).toFixed(2);
+  var r = ST.results[g.id] || '';
+  var t1 = g.matchup.split(' vs ')[0].slice(0,6).toLowerCase();
+  var rel = ST.experts.filter(function(e){ return e.game.toLowerCase().indexOf(t1) >= 0; });
+  var agree = rel.filter(function(e){ return e.aligns; }).length;
+  var eaColor = agree===rel.length ? '#53d258' : '#f0c040';
+  var eaStr = rel.length ? ('<span class="ea-tag" style="color:'+eaColor+'">' + agree + '/' + rel.length + ' experts</span>') : '';
+
+  return '<div class="bet-card">'
+    + '<div class="bet-card-top" style="background:' + cfg.color + '"></div>'
+    + '<div class="bet-card-body">'
+    + '<div class="bc-row1">'
+    + '<span class="bc-game">' + esc(g.matchup) + '</span>'
+    + '<span class="bc-time">' + esc(g.day) + ' ' + esc(g.time) + '</span>'
+    + tierBadge(g.tier)
+    + eaStr
+    + '</div>'
+    + alertHtml(g.alert)
+    + '<div class="bet-pick" style="color:' + cfg.color + '">' + esc(g.pick) + '</div>'
+    + '<div class="bc-pills">'
+    + '<span class="odds-pill">' + esc(g.ml) + '</span>'
+    + btPill(g.type)
+    + '<span style="font-size:11px;color:#4a5568;font-weight:600">Total ' + g.total + '</span>'
+    + '</div>'
+    + '<div class="bc-note">' + esc(g.note) + '</div>'
+    + (g.kp ? '<div class="bc-kp">🧠 ' + esc(g.kp) + '</div>' : '')
+    + '</div>'
+    + '<div class="bet-bar">'
+    + '<div class="wi"><div class="wi-l">Wager</div><div class="wi-v" style="color:' + cfg.color + '">$' + w + '</div></div>'
+    + '<div class="wi"><div class="wi-l">To Win</div><div class="wi-v" style="color:#53d258">$' + tw + '</div></div>'
+    + '<div class="wi"><div class="wi-l">%BR</div><div class="wi-v" style="color:#8899aa">' + (cfg.pct*100).toFixed(1) + '%</div></div>'
+    + '<div class="res-btns">'
+    + '<button class="rbtn' + (r==='W'?' rW':'') + '" onclick="setRes(' + g.id + ',\'W\')">W</button>'
+    + '<button class="rbtn' + (r==='L'?' rL':'') + '" onclick="setRes(' + g.id + ',\'L\')">L</button>'
+    + '<button class="rbtn' + (r==='P'?' rP':'') + '" onclick="setRes(' + g.id + ',\'P\')">P</button>'
+    + '</div>'
+    + '</div>'
+    + '</div>';
+}
+
+function expertCardHTML(e) {
+  var c = srcColor(e.source);
+  return '<div class="exp-card" style="border-left-color:' + c + '">'
+    + '<div class="exp-hd">'
+    + '<div style="width:7px;height:7px;border-radius:50%;background:' + c + ';flex-shrink:0"></div>'
+    + '<span class="exp-src">' + esc(e.source) + '</span>'
+    + '<span class="exp-name">' + esc(e.expert) + '</span>'
+    + '</div>'
+    + '<div style="font-size:10px;color:#4a5568;font-weight:600;margin-bottom:3px">' + esc(e.game) + '</div>'
+    + '<div class="exp-pick" style="color:' + (e.aligns ? '#53d258' : '#8899aa') + '">' + esc(e.pick) + '</div>'
+    + '<div class="exp-text">' + esc(e.analysis) + '</div>'
+    + '<div class="exp-ft">'
+    + '<span class="conf-' + e.conf + '">' + esc(e.conf) + '</span>'
+    + '<span style="font-size:9px;color:#4a5568;font-weight:700">' + esc(e.type.toUpperCase()) + '</span>'
+    + '<span class="' + (e.aligns ? 'aligns-y' : 'aligns-n') + '">' + (e.aligns ? '✅ Aligns' : '⚠️ Differs') + '</span>'
+    + '</div>'
+    + '</div>';
+}
+
+// ── RENDER FUNCTIONS ──────────────────────────────────────────────────────────
+function renderHeader() {
+  var pnl = getPnl(), br = getBR();
+  ge('hdr-br').textContent = '$' + br.toFixed(2);
+  var pel = ge('hdr-pnl');
+  pel.textContent = fmtPnl(pnl);
+  pel.style.color = pnl > 0 ? '#53d258' : pnl < 0 ? '#ff4757' : '#8899aa';
+}
+
+function renderHome() {
+  var pnl = getPnl(), br = getBR(), wr = getWR(), ea = getEAPct();
+  ge('home-stats').innerHTML = [
+    { l:'Bankroll',    v:'$'+br.toFixed(2),  c: pnl>=0?'#53d258':'#ff4757' },
+    { l:'P & L',       v: fmtPnl(pnl),        c: pnl>=0?'#53d258':'#ff4757' },
+    { l:'Record',      v: getW()+'-'+getL(),   c:'#f0c040' },
+    { l:'Win Rate',    v: wr+'%',              c: wr>=55?'#53d258':wr>=45?'#f0c040':'#ff4757' },
+    { l:'Expert Align',v: ea+'%',              c: ea>=70?'#53d258':'#f0c040' },
+    { l:'Games Left',  v: GAMES.filter(function(g){ return !ST.results[g.id]; }).length+'', c:'#8899aa' }
+  ].map(function(s){
+    return '<div class="stat-tile"><div class="st-l">'+s.l+'</div><div class="st-v" style="color:'+s.c+'">'+s.v+'</div></div>';
+  }).join('');
+
+  var crits = GAMES.filter(function(g){ return g.alert && g.alert.indexOf('🚨')===0; });
+  var goods = GAMES.filter(function(g){ return g.alert && g.alert.indexOf('✅')===0; });
+  ge('home-alerts').innerHTML =
+    crits.map(function(g){ return '<div class="home-alert ha-crit"><strong>'+esc(g.matchup)+'</strong> — '+esc(g.alert)+'</div>'; }).join('') +
+    goods.map(function(g){ return '<div class="home-alert ha-good"><strong>'+esc(g.matchup)+'</strong> — '+esc(g.alert)+'</div>'; }).join('');
+
+  var locks = GAMES.filter(function(g){ return g.tier==='LOCK'; });
+  ge('home-locks').innerHTML = locks.map(gameCardHTML).join('');
+
+  var expA = getEA(), tot = ST.experts.length;
+  var highA = ST.experts.filter(function(e){ return e.conf==='HIGH' && e.aligns; }).length;
+  var highT = Math.max(ST.experts.filter(function(e){ return e.conf==='HIGH'; }).length, 1);
+  var eaPct = ea + '%';
+  var hPct = Math.round(highA/highT*100) + '%';
+  ge('home-consensus').innerHTML =
+    '<div style="background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:13px">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'
+    + '<span style="font-size:13px;font-weight:800">Expert Alignment</span>'
+    + (ST.lastUp ? '<span style="font-size:10px;color:#4a5568">'+ST.lastUp.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span>' : '')
+    + '</div>'
+    + [{ l: expA+' of '+tot+' experts align', v: eaPct, c: ea>=70?'#53d258':'#f0c040' },
+       { l: 'HIGH confidence confirming',     v: hPct,  c: '#53d258' }
+    ].map(function(b){
+      return '<div class="cb-wrap">'
+        + '<div class="cb-hd"><span style="color:#8899aa">'+b.l+'</span><span style="font-weight:800;color:'+b.c+'">'+b.v+'</span></div>'
+        + '<div class="cb-track"><div class="cb-fill" style="width:'+b.v+';background:'+b.c+'"></div></div>'
+        + '</div>';
+    }).join('')
+    + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'
+    + ['LOCK','STRONG','VALUE','SMALL'].map(function(t){
+        var c = T(t), cnt = GAMES.filter(function(g){ return g.tier===t; }).length;
+        return '<span style="background:'+c.bg+';border:1px solid '+c.border+';color:'+c.color+';padding:3px 10px;border-radius:7px;font-size:11px;font-weight:800">'+c.label+' '+cnt+'</span>';
+      }).join('')
+    + '</div></div>';
+}
+
+function renderGames() {
+  var fg = GAMES.filter(function(g){
+    if (ST.dayF  !== 'All' && g.day  !== ST.dayF)  return false;
+    if (ST.typeF !== 'All' && g.type !== ST.typeF) return false;
+    if (ST.tierF !== 'All' && g.tier !== ST.tierF) return false;
+    return true;
+  });
+  var tw = fg.reduce(function(a,g){ return a + Math.round(BANKROLL*T(g.tier).pct); }, 0);
+  ge('games-count').textContent = fg.length + ' games  ·  $' + tw + ' total wagered';
+  ge('games-list').innerHTML = fg.length ? fg.map(gameCardHTML).join('') : '<div style="text-align:center;padding:40px;color:#4a5568">No games match filters.</div>';
+}
+
+function renderExperts() {
+  var fe = ST.experts.filter(function(e){
+    if (ST.eFilter === 'Aligns')  return e.aligns;
+    if (ST.eFilter === 'Differs') return !e.aligns;
+    if (ST.eFilter === 'HIGH')    return e.conf === 'HIGH';
+    return true;
+  });
+  ge('exp-count').textContent = fe.length + ' picks  ·  ' + getEA() + ' align with our bets';
+  ge('exp-list').innerHTML = fe.length
+    ? fe.map(expertCardHTML).join('')
+    : '<div style="text-align:center;padding:40px;color:#4a5568">No results — try a different filter.</div>';
+  if (ST.lastUp) ge('exp-updated').textContent = 'Updated ' + ST.lastUp.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+
+function renderCompare() {
+  ge('cmp-hdr').textContent = getEA() + '/' + ST.experts.length + ' align · ' + getEAPct() + '%';
+  var uniq = GAMES.filter(function(g, i, arr){ return arr.findIndex(function(x){ return x.pick===g.pick; }) === i; });
+  ge('cmp-table').innerHTML = '<thead><tr>'
+    + ['Game','My Pick','Type','Tier','Top Expert','Agree','HIGH%'].map(function(h){ return '<th>'+h+'</th>'; }).join('')
+    + '</tr></thead><tbody>'
+    + uniq.map(function(g, i){
+        var t1 = g.matchup.split(' vs ')[0].slice(0,6).toLowerCase();
+        var rel = ST.experts.filter(function(e){ return e.game.toLowerCase().indexOf(t1)>=0; });
+        var top = rel.length ? rel.slice().sort(function(a,b){ return (b.conf==='HIGH'?2:b.conf==='MED'?1:0)-(a.conf==='HIGH'?2:a.conf==='MED'?1:0); })[0] : null;
+        var ok = rel.some(function(e){ return e.aligns; });
+        var hp = rel.length ? Math.round(rel.filter(function(e){ return e.conf==='HIGH'; }).length / rel.length * 100) : null;
+        var cfg = T(g.tier);
+        return '<tr style="background:'+(i%2===0?'rgba(255,255,255,.015)':'transparent')+'">'
+          + '<td style="color:#8899aa">'+esc(g.matchup)+'</td>'
+          + '<td style="color:'+cfg.color+';font-weight:800">'+esc(g.pick)+'</td>'
+          + '<td>'+btPill(g.type)+'</td>'
+          + '<td>'+tierBadge(g.tier)+'</td>'
+          + '<td style="font-weight:600">'+(top?esc(top.pick):'—')+'</td>'
+          + '<td style="font-size:13px">'+(rel.length===0?'—':ok?'✅':'⚠️')+'</td>'
+          + '<td style="color:'+(hp>=70?'#53d258':'#f0c040')+';font-weight:800">'+(hp!=null?hp+'%':'—')+'</td>'
+          + '</tr>';
+      }).join('')
+    + '</tbody>';
+
+  var agg = {};
+  ST.experts.forEach(function(p){
+    if (!agg[p.pick]) agg[p.pick] = { pick:p.pick, game:p.game, n:0 };
+    agg[p.pick].n++;
+  });
+  var sorted = Object.values(agg).sort(function(a,b){ return b.n-a.n; });
+  ge('cons-grid').innerHTML = sorted.slice(0,12).map(function(v){
+    var pct = Math.round(v.n / ST.experts.length * 100);
+    var c = pct>=50 ? '#53d258' : pct>=30 ? '#f0c040' : '#ff4757';
+    var mine = GAMES.some(function(g){ return g.pick === v.pick; });
+    return '<div class="cons-card">'
+      + '<div class="cons-game">'+esc(v.game)+'</div>'
+      + '<div class="cons-pick" style="color:'+(mine?'#53d258':'#fff')+'">'+esc(v.pick)+'</div>'
+      + '<div class="cons-bar"><div class="cons-fill" style="width:'+pct+'%;background:'+c+'"></div></div>'
+      + '<div class="cons-meta"><span>'+v.n+' expert'+(v.n>1?'s':'')+'</span><span style="color:'+c+';font-weight:800">'+pct+'%</span></div>'
+      + (mine?'<div style="font-size:9px;color:#53d258;margin-top:4px;font-weight:800">✅ My pick</div>':'')
+      + '</div>';
+  }).join('');
+}
+
+function renderParlays() {
+  var ts = PARLAYS.reduce(function(a,p){ return a+p.stake; }, 0);
+  var mw = PARLAYS.reduce(function(a,p){ return a+p.payout; }, 0);
+  var tp = PARLAYS.reduce(function(a,p){
+    var r = ST.parlayRes[p.id];
+    return a + (r==='W' ? p.payout-p.stake : r==='L' ? -p.stake : 0);
+  }, 0);
+  ge('par-stats').innerHTML = [
+    { l:'Total Staked', v:'$'+ts,      c:'#f0c040' },
+    { l:'Max Win',      v:'$'+mw,      c:'#53d258' },
+    { l:'P & L',        v:fmtPnl(tp),  c:tp>=0?'#53d258':'#ff4757' }
+  ].map(function(s){
+    return '<div class="stat-tile"><div class="st-l">'+s.l+'</div><div class="st-v" style="color:'+s.c+'">'+s.v+'</div></div>';
+  }).join('');
+
+  ge('par-list').innerHTML = PARLAYS.map(function(p){
+    var cfg = T(p.tier); var r = ST.parlayRes[p.id] || '';
+    return '<div class="par-card">'
+      + '<div class="par-hd" style="border-top:3px solid '+cfg.color+'">'
+      + tierBadge(p.tier)
+      + '<span class="par-name">'+esc(p.name)+'</span>'
+      + '</div>'
+      + '<div class="par-body">'
+      + '<div class="par-nums">'
+      + '<div><div class="pn-l">Stake</div><div class="pn-v" style="color:#f0c040">$'+p.stake+'</div></div>'
+      + '<div><div class="pn-l">Odds</div><div class="pn-v">'+p.odds+'x</div></div>'
+      + '<div><div class="pn-l">Payout</div><div class="pn-v" style="color:#53d258">$'+p.payout+'</div></div>'
+      + '</div>'
+      + '<div>' + p.legs.map(function(l,i){
+          return '<div class="leg"><div class="leg-n">'+(i+1)+'</div>'+esc(l)+'</div>';
+        }).join('') + '</div>'
+      + '<div class="par-note">'+esc(p.note)+'</div>'
+      + '</div>'
+      + '<div class="par-ft">'
+      + '<span style="font-size:11px;color:#4a5568;font-weight:700">Result</span>'
+      + '<button class="rbtn'+(r==='W'?' rW':'')+'" onclick="setParlay(\''+p.id+'\',\'W\')">W</button>'
+      + '<button class="rbtn'+(r==='L'?' rL':'')+'" onclick="setParlay(\''+p.id+'\',\'L\')">L</button>'
+      + (r ? '<span style="margin-left:auto;font-size:14px;font-weight:900;color:'+(r==='W'?'#53d258':'#ff4757')+'">'+(r==='W'?'+$'+(p.payout-p.stake):'-$'+p.stake)+'</span>' : '')
+      + '</div>'
+      + '</div>';
+  }).join('');
+
+  ge('specials-list').innerHTML = [
+    { n:'🏇 Four Horseman SGP', o:'+2100', s:'$10', w:'$220',   d:'Duke+Houston+Michigan+Arizona all Final Four. KenPom backs all four.' },
+    { n:'🎬 Cinderella Story',   o:'+2800', s:'$5',  w:'$145',   d:'5 Seed wins tournament. Fun flier only.' },
+    { n:'🏆 Duke Wins It All',   o:'+333',  s:'$10', w:'$43.30', d:'Duke championship futures. #1 KenPom. Lock in before odds tighten.' }
+  ].map(function(s){
+    return '<div style="background:#1a1d35;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px">'
+      + '<div style="flex:1;min-width:150px"><div style="font-size:13px;font-weight:800;margin-bottom:3px">'+esc(s.n)+'</div><div style="font-size:11px;color:#8899aa">'+esc(s.d)+'</div></div>'
+      + '<div style="display:flex;gap:14px">'
+      + '<div><div class="pn-l">Odds</div><div style="font-size:17px;font-weight:900;color:#f0c040">'+s.o+'</div></div>'
+      + '<div><div class="pn-l">Bet</div><div style="font-size:17px;font-weight:900">'+s.s+'</div></div>'
+      + '<div><div class="pn-l">Win</div><div style="font-size:17px;font-weight:900;color:#53d258">'+s.w+'</div></div>'
+      + '</div></div>';
+  }).join('');
+}
+
+function renderBankroll() {
+  var pnl = getPnl(), br = getBR();
+  var wagered = GAMES.filter(function(g){ return ST.results[g.id]; }).reduce(function(a,g){ return a + Math.round(BANKROLL*T(g.tier).pct); }, 0);
+  ge('br-stats').innerHTML = [
+    { l:'Starting', v:'$427.74',      c:'#8899aa' },
+    { l:'Wagered',  v:'$'+wagered,    c:'#f0c040' },
+    { l:'P & L',    v:fmtPnl(pnl),    c:pnl>=0?'#53d258':'#ff4757' },
+    { l:'Current',  v:'$'+br.toFixed(2), c:pnl>=0?'#53d258':'#ff4757' }
+  ].map(function(s){
+    return '<div class="stat-tile"><div class="st-l">'+s.l+'</div><div class="st-v" style="color:'+s.c+'">'+s.v+'</div></div>';
+  }).join('');
+
+  ge('br-tier-lbl').textContent = 'Bet Sizes at $' + Math.round(br);
+  ge('tier-grid').innerHTML = Object.keys(TIER).map(function(k){
+    var v = TIER[k];
+    return '<div class="tier-card" style="background:'+v.bg+';border:1px solid '+v.border+'">'
+      + '<div class="tier-lbl" style="color:'+v.color+'">'+v.label+'</div>'
+      + '<div class="tier-amt" style="color:'+v.color+'">$'+Math.round(br*v.pct)+'</div>'
+      + '<div class="tier-sub">'+(v.pct*100).toFixed(1)+'% · Win $'+(Math.round(br*v.pct)/1.1).toFixed(2)+'</div>'
+      + '</div>';
+  }).join('');
+
+  var rounds = [
+    { l:'R64 Thursday', g: GAMES.filter(function(g){ return g.day==='Thu' && g.round==='R64'; }) },
+    { l:'R64 Friday',   g: GAMES.filter(function(g){ return g.day==='Fri' && g.round==='R64'; }) },
+    { l:'First Four',   g: GAMES.filter(function(g){ return g.round==='First Four'; }) }
+  ];
+  ge('round-breakdown').innerHTML = rounds.map(function(r){
+    var rp = r.g.reduce(function(a,g){
+      var res = ST.results[g.id]; if (!res) return a;
+      var w = Math.round(BANKROLL*T(g.tier).pct), tw = +(w/1.1).toFixed(2);
+      return a + (res==='W'?tw:res==='L'?-w:0);
+    }, 0);
+    var rw = r.g.filter(function(g){ return ST.results[g.id]==='W'; }).length;
+    var rl = r.g.filter(function(g){ return ST.results[g.id]==='L'; }).length;
+    return '<div class="round-card"><span class="round-name">'+r.l+'</span>'
+      + '<div class="round-stats">'
+      + '<span>Record <strong style="color:'+(rw>rl?'#53d258':'#fff')+'">'+rw+'W–'+rl+'L</strong></span>'
+      + '<span>P&amp;L <strong style="color:'+(rp>=0?'#53d258':'#ff4757')+'">'+(rp>=0?'+':'-')+'$'+Math.abs(rp).toFixed(2)+'</strong></span>'
+      + '</div></div>';
+  }).join('');
+
+  ge('rules-list').innerHTML = [
+    ['Stop-Loss',    'If bankroll drops to $250, stop betting for the day.'],
+    ['Max Thursday', '$120 maximum across all Thursday bets.'],
+    ['Max Friday',   '$100 maximum across all Friday bets.'],
+    ['Parlay Budget','$86 fixed — separate from rolling bets.'],
+    ['Never Chase',  'A loss today never justifies a bigger bet tomorrow.'],
+    ['Line Shopping','Compare Caesars, Westgate, MGM, and Wynn before placing any bet.']
+  ].map(function(row, i){
+    return '<div class="rule-row" style="'+(i===5?'border-bottom:none':'')+'">'
+      + '<span class="rule-key">'+row[0]+'</span>'
+      + '<span style="color:#8899aa;font-size:12px">'+row[1]+'</span>'
+      + '</div>';
+  }).join('');
+}
+
+function renderKenPom() {
+  ge('kp-grid').innerHTML = KP_TEAMS.map(function(t){
+    var rc = t.rank<=5?'#ff4757':t.rank<=10?'#f0c040':t.rank<=20?'#53d258':'#4a5568';
+    return '<div class="kp-card" style="border-top-color:'+rc+'">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">'
+      + '<span class="kp-team">'+esc(t.team)+'</span>'
+      + '<span style="font-size:20px;font-weight:900;color:'+rc+'">#'+t.rank+'</span>'
+      + '</div>'
+      + '<div class="kp-seed">Seed '+esc(t.seed)+'</div>'
+      + '<div class="kp-badges">'
+      + '<span class="kp-b kp-off">O '+t.adjO+'</span>'
+      + '<span class="kp-b kp-def">D '+t.adjD+'</span>'
+      + '<span class="kp-b kp-tempo">'+t.tempo+'</span>'
+      + '</div>'
+      + '<div class="kp-note">'+esc(t.note)+'</div>'
+      + '</div>';
+  }).join('');
+
+  ge('sharp-list').innerHTML = SHARP_MOVES.map(function(m){
+    var mv = (m.from !== m.to) ? ' <span style="color:#4a5568">'+esc(m.from)+'→'+esc(m.to)+'</span>' : '';
+    return '<div class="sharp-card" style="border-left-color:'+m.color+'">'
+      + '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px">'
+      + '<span class="sharp-game">'+esc(m.game)+'</span>'
+      + '<span class="sharp-verdict" style="background:'+m.color+'22;color:'+m.color+'">'+esc(m.verdict)+'</span>'
+      + '</div>'
+      + '<div class="sharp-pick" style="color:'+m.color+'">'+esc(m.pick)+mv+'</div>'
+      + '<div class="sharp-meta">Source: '+esc(m.source)+'</div>'
+      + '<div class="sharp-note">'+esc(m.note)+'</div>'
+      + '</div>';
+  }).join('');
+
+  ge('impact-list').innerHTML = [
+    { game:'Houston vs Idaho',        old:'UNDER (VALUE)',    updated:'UNDER 136 (LOCK)',     positive:true,  reason:'Houston #5 KenPom defense + total dropped 9.5 pts = #1 bet of tournament.' },
+    { game:'Iowa vs Clemson',         old:'UNDER (VALUE)',    updated:'UNDER 130.5 (LOCK)',   positive:true,  reason:'Upgraded: Iowa 2nd slowest D1 + Clemson ACL injury = near certainty.' },
+    { game:'N. Carolina vs VCU',      old:'VCU +2.5 (VALUE)', updated:'VCU +2.5 (STRONG)',   positive:true,  reason:'UNC outside top-30 KenPom both ways + lost Caleb Wilson (broken thumb).' },
+    { game:'Illinois vs Penn',        old:'UNDER (LOCK)',     updated:'Spread -24.5 (STRONG)',positive:false, reason:'CHANGED: Illinois best offense in KenPom HISTORY. Cannot bet under here.' },
+    { game:'Kentucky vs Santa Clara', old:'Kentucky -2.5',    updated:'Kentucky -4.5 (STRONG)',positive:true, reason:'Sharp money confirmed by SuperBook moved the line.' },
+    { game:'UCLA vs UCF',             old:'UCLA -5 (VALUE)',  updated:'UCLA -6 (VALUE+)',     positive:true,  reason:'Sharp action confirmed + UCF #54 KenPom = weakest at-large in field.' }
+  ].map(function(item){
+    var c = item.positive ? '#53d258' : '#ff4757';
+    return '<div class="sharp-card" style="border-left-color:'+c+'">'
+      + '<div style="font-size:13px;font-weight:800;margin-bottom:6px">'+esc(item.game)+'</div>'
+      + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">'
+      + '<span style="font-size:11px;color:#4a5568;text-decoration:line-through">'+esc(item.old)+'</span>'
+      + '<span style="color:#4a5568">→</span>'
+      + '<span style="font-size:13px;font-weight:800;color:'+c+'">'+esc(item.updated)+'</span>'
+      + '<span style="border-radius:5px;padding:2px 7px;font-size:9px;font-weight:800;background:'+c+'22;color:'+c+'">'+(item.positive?'Upgraded':'Changed')+'</span>'
+      + '</div>'
+      + '<div style="font-size:12px;color:#8899aa">'+esc(item.reason)+'</div>'
+      + '</div>';
+  }).join('');
+
+  ge('kp-guide').innerHTML = KP_GUIDE.map(function(row, i){
+    return '<div class="rule-row" style="'+(i===KP_GUIDE.length-1?'border-bottom:none':'')+'">'
+      + '<span class="rule-key">'+row[0]+'</span>'
+      + '<span style="color:#8899aa;font-size:12px">'+row[1]+'</span>'
+      + '</div>';
+  }).join('');
+}
+
+function renderAll() {
+  renderHeader();
+  renderHome();
+  renderGames();
+  renderExperts();
+  renderCompare();
+  renderParlays();
+  renderBankroll();
+  renderKenPom();
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────────────────
+function setRes(id, r) {
+  ST.results[id] = ST.results[id] === r ? null : r;
+  saveState(); renderAll();
+}
+function setParlay(id, r) {
+  ST.parlayRes[id] = ST.parlayRes[id] === r ? null : r;
+  saveState(); renderParlays(); renderHeader();
+}
+
+function setF(type, val, el) {
+  if (type==='day')  ST.dayF  = val;
+  if (type==='type') ST.typeF = val;
+  if (type==='tier') ST.tierF = val;
+  var rowId = { day:'frow-day', type:'frow-type', tier:'frow-tier' }[type];
+  var row = ge(rowId);
+  if (row) row.querySelectorAll('.fbtn').forEach(function(b){ b.classList.remove('on'); });
+  el.classList.add('on');
+  renderGames();
+}
+
+function setEF(val, el) {
+  ST.eFilter = val;
+  var row = ge('frow-exp');
+  if (row) row.querySelectorAll('.fbtn').forEach(function(b){ b.classList.remove('on'); });
+  el.classList.add('on');
+  renderExperts();
+}
+
+var TABS = ['home','games','experts','compare','parlays','bankroll','kenpom'];
+function goTab(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('on'); });
+  document.querySelectorAll('.nb').forEach(function(b){ b.classList.remove('on'); });
+  var sc = ge('s-' + id); if (sc) sc.classList.add('on');
+  var idx = TABS.indexOf(id);
+  var btns = document.querySelectorAll('.nb');
+  if (idx >= 0 && btns[idx]) btns[idx].classList.add('on');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+// ── EXPERT SEARCH ─────────────────────────────────────────────────────────────
+var CHIPS = [
+  ['All Bets',    'March Madness 2026 best bets expert picks first round'],
+  ['Unders',      'March Madness 2026 under picks expert analysis'],
+  ['Overs',       'March Madness 2026 over picks high scoring games'],
+  ['Spreads',     'March Madness 2026 spread picks favorites cover'],
+  ['Sharp Money', 'March Madness 2026 sharp money line movement Vegas'],
+  ['KenPom',      'March Madness 2026 KenPom analytics best bets'],
+  ['Houston U',   'Houston Idaho under expert picks 2026 NCAA'],
+  ['Iowa/Clem',   'Iowa Clemson under 130.5 expert picks'],
+  ['Alabama O',   'Alabama Hofstra over 161.5 expert picks 2026']
+];
+ge('exp-chips').innerHTML = CHIPS.map(function(c){
+  return '<button class="chip" onclick="chipClick(this,\'' + c[1].replace(/'/g,"\\'") + '\')">' + esc(c[0]) + '</button>';
+}).join('');
+
+function chipClick(el, q) {
+  document.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('on'); });
+  el.classList.add('on');
+  ge('exp-input').value = q;
+  doSearch(q);
+}
+
+function doSearch(q) {
+  var query = (q || ge('exp-input').value.trim() || '').toLowerCase();
+  ge('err-box').style.display = 'none';
+
+  // Filter curated experts by search query
+  var results = EXPERTS_DEFAULT.filter(function(e) {
+    if (!query) return true;
+    return (
+      e.game.toLowerCase().indexOf(query) >= 0 ||
+      e.pick.toLowerCase().indexOf(query) >= 0 ||
+      e.source.toLowerCase().indexOf(query) >= 0 ||
+      e.expert.toLowerCase().indexOf(query) >= 0 ||
+      e.type.toLowerCase().indexOf(query) >= 0 ||
+      e.analysis.toLowerCase().indexOf(query) >= 0
+    );
+  });
+
+  // Keyword shortcuts
+  if (query.indexOf('under') >= 0 || query.indexOf('unders') >= 0) {
+    results = EXPERTS_DEFAULT.filter(function(e){ return e.type === 'under'; });
+  } else if (query.indexOf('over') >= 0) {
+    results = EXPERTS_DEFAULT.filter(function(e){ return e.type === 'over'; });
+  } else if (query.indexOf('spread') >= 0) {
+    results = EXPERTS_DEFAULT.filter(function(e){ return e.type === 'spread'; });
+  } else if (query.indexOf('sharp') >= 0) {
+    results = EXPERTS_DEFAULT.filter(function(e){ return e.conf === 'HIGH'; });
+  } else if (query.indexOf('high') >= 0 || query.indexOf('kenpom') >= 0) {
+    results = EXPERTS_DEFAULT.filter(function(e){ return e.conf === 'HIGH'; });
+  } else if (query.indexOf('align') >= 0) {
+    results = EXPERTS_DEFAULT.filter(function(e){ return e.aligns; });
+  }
+
+  ST.experts = results.length ? results : EXPERTS_DEFAULT.slice();
+  ST.lastUp = new Date();
+
+  if (!results.length) {
+    ge('err-box').textContent = 'No matches for "' + query + '" — showing all expert picks.';
+    ge('err-box').style.display = 'block';
+  }
+
+  renderExperts(); renderCompare(); renderHome();
+}
+
+function toggleAuto() {
+  ST.autoRef = ge('auto-tog').checked;
+  if (ST.autoRef) {
+    ST.cd = 300;
+    autoInt = setInterval(function(){
+      ST.cd--;
+      var el = ge('cd-txt'); if (el) el.textContent = ST.cd + 's';
+      if (ST.cd <= 0) {
+        doSearch(ge('exp-input').value || 'March Madness 2026 expert picks');
+        ST.cd = 300;
+      }
+    }, 1000);
+  } else {
+    clearInterval(autoInt);
+    var el = ge('cd-txt'); if (el) el.textContent = '';
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+ST.lastUp = new Date();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', renderAll);
+} else {
+  setTimeout(renderAll, 0);
+}
+</script>
+</body>
+</html>
